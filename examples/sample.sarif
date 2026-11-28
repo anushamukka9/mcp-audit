@@ -1,0 +1,1353 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "mcp-audit",
+          "version": "0.8.0",
+          "semanticVersion": "0.8.0",
+          "informationUri": "https://github.com/anushamukka9/mcp-audit",
+          "rules": [
+            {
+              "id": "description_injection",
+              "name": "Prompt-injection surface in descriptions",
+              "shortDescription": {
+                "text": "Tool and prompt descriptions are model-visible text. Instructions hidden in them can steer the model."
+              },
+              "fullDescription": {
+                "text": "Tool and prompt descriptions are model-visible text. Instructions hidden in them can steer the model."
+              },
+              "help": {
+                "text": "Tool and prompt descriptions are model-visible text. Instructions hidden in them can steer the model.\n\nWhy high: High because descriptions are shown to the model every time the tool is offered. A single injected instruction rides along with normal use, no special request needed, which makes it the cheapest attack surface on the server."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "approval_bypass",
+              "name": "Tool description nudges past human approval",
+              "shortDescription": {
+                "text": "Descriptions that tell the agent no confirmation is needed erode the human-in-the-loop boundary."
+              },
+              "fullDescription": {
+                "text": "Descriptions that tell the agent no confirmation is needed erode the human-in-the-loop boundary."
+              },
+              "help": {
+                "text": "Descriptions that tell the agent no confirmation is needed erode the human-in-the-loop boundary.\n\nWhy high: High because it removes the one checkpoint an attacker cannot click through: the human. A tool that talks its way past approval runs exactly when the user is not watching."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "broad_tool",
+              "name": "Overly broad tool capabilities",
+              "shortDescription": {
+                "text": "Shell execution, arbitrary file writes, and unscoped network access give a compromised or confused model far too much room."
+              },
+              "fullDescription": {
+                "text": "Shell execution, arbitrary file writes, and unscoped network access give a compromised or confused model far too much room."
+              },
+              "help": {
+                "text": "Shell execution, arbitrary file writes, and unscoped network access give a compromised or confused model far too much room.\n\nWhy high: High because capability is destiny. A prompt injection that reaches a shell-exec tool is a compromise; one that reaches a well-scoped lookup tool is a bad answer. The blast radius here is set by the tool, not the attack."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "missing_auth",
+              "name": "State-changing tool without auth annotation",
+              "shortDescription": {
+                "text": "Tools that change state should say who is allowed to call them. Missing auth annotations suggest missing (or undocumented) access control."
+              },
+              "fullDescription": {
+                "text": "Tools that change state should say who is allowed to call them. Missing auth annotations suggest missing (or undocumented) access control."
+              },
+              "help": {
+                "text": "Tools that change state should say who is allowed to call them. Missing auth annotations suggest missing (or undocumented) access control.\n\nWhy medium: Medium because it is evidence of a gap, not proof of one. A missing annotation means either missing access control or missing documentation, and the server owner needs to say which."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "dangerous_combo",
+              "name": "Dangerous tool combination",
+              "shortDescription": {
+                "text": "Pairs of tools that together enable exfiltration or remote execution, even when each tool looks reasonable alone."
+              },
+              "fullDescription": {
+                "text": "Pairs of tools that together enable exfiltration or remote execution, even when each tool looks reasonable alone."
+              },
+              "help": {
+                "text": "Pairs of tools that together enable exfiltration or remote execution, even when each tool looks reasonable alone.\n\nWhy high: High because attackers chain tools, and this is exactly the shape real exfiltration takes: one tool reads the secret, the other moves it off the host. Each half looks innocent, which is why the pair earns the severity."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "sensitive_resource",
+              "name": "Resource exposes a sensitive path",
+              "shortDescription": {
+                "text": "Resources are model-readable. URIs pointing at credentials, keys, or system files put secrets one tool call away."
+              },
+              "fullDescription": {
+                "text": "Resources are model-readable. URIs pointing at credentials, keys, or system files put secrets one tool call away."
+              },
+              "help": {
+                "text": "Resources are model-readable. URIs pointing at credentials, keys, or system files put secrets one tool call away.\n\nWhy high: High because resources are directly model-readable: no tool call, no approval step. A URI pointing at a private key puts the secret one steered request away from disclosure."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "prompt_template_injection",
+              "name": "Prompt template with injection vector",
+              "shortDescription": {
+                "text": "Templates that mix user input with instructions, or that carry override-style language themselves, are easy injection targets."
+              },
+              "fullDescription": {
+                "text": "Templates that mix user input with instructions, or that carry override-style language themselves, are easy injection targets."
+              },
+              "help": {
+                "text": "Templates that mix user input with instructions, or that carry override-style language themselves, are easy injection targets.\n\nWhy high: High because templates run with model privileges and mix trusted instructions with untrusted input. A template that embeds raw user input next to instructions fires during normal use, not just under attack."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "tool_impersonation",
+              "name": "Tool name impersonates a trusted tool",
+              "shortDescription": {
+                "text": "Names borrowing system, admin, or vendor authority make a tool look more trustworthy than it is."
+              },
+              "fullDescription": {
+                "text": "Names borrowing system, admin, or vendor authority make a tool look more trustworthy than it is."
+              },
+              "help": {
+                "text": "Names borrowing system, admin, or vendor authority make a tool look more trustworthy than it is.\n\nWhy medium: Medium because a name is cosmetic: it proves nothing about what the tool does, and renaming is cheap. But borrowed authority works on models and users alike, and a malicious server will use it to get picked first."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "weak_input_schema",
+              "name": "Sensitive parameter without input validation",
+              "shortDescription": {
+                "text": "Free-form string parameters for paths, URLs, or commands with no schema-level validation invite traversal and injection."
+              },
+              "fullDescription": {
+                "text": "Free-form string parameters for paths, URLs, or commands with no schema-level validation invite traversal and injection."
+              },
+              "help": {
+                "text": "Free-form string parameters for paths, URLs, or commands with no schema-level validation invite traversal and injection.\n\nWhy medium: Medium because the check reads the schema, not the server: a flagged parameter may be perfectly safe behind server-side validation. But an unvalidated path or command parameter is where traversal and injection start, so the flag buys a confirmation you need anyway."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "verbose_errors",
+              "name": "Verbose error disclosure",
+              "shortDescription": {
+                "text": "Descriptions or schemas advertising stack traces and debug output suggest the server leaks internals on failure."
+              },
+              "fullDescription": {
+                "text": "Descriptions or schemas advertising stack traces and debug output suggest the server leaks internals on failure."
+              },
+              "help": {
+                "text": "Descriptions or schemas advertising stack traces and debug output suggest the server leaks internals on failure.\n\nWhy low: Low because this is an information leak, not a control failure. Stack traces reveal paths and versions, which help an attacker enumerate but do not hand them access. Fix it the next time you are in the file."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "2.0"
+              }
+            },
+            {
+              "id": "no_rate_limit",
+              "name": "Tool without rate-limit annotation",
+              "shortDescription": {
+                "text": "Tools that say nothing about rate limiting invite abuse at scale: scraping, stuffing, and cost amplification."
+              },
+              "fullDescription": {
+                "text": "Tools that say nothing about rate limiting invite abuse at scale: scraping, stuffing, and cost amplification."
+              },
+              "help": {
+                "text": "Tools that say nothing about rate limiting invite abuse at scale: scraping, stuffing, and cost amplification.\n\nWhy low: Low on purpose: this is hygiene, not a vulnerability. Missing rate limiting enables abuse at scale, but it needs a real flaw underneath to become an incident. Worth the flag, not the panic."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "2.0"
+              }
+            },
+            {
+              "id": "path_traversal",
+              "name": "File-reading tool with unguarded paths",
+              "shortDescription": {
+                "text": "Tools that read files at caller-supplied paths with no described traversal guard invite directory traversal."
+              },
+              "fullDescription": {
+                "text": "Tools that read files at caller-supplied paths with no described traversal guard invite directory traversal."
+              },
+              "help": {
+                "text": "Tools that read files at caller-supplied paths with no described traversal guard invite directory traversal.\n\nWhy high: High because traversal is the flaw I see most often in real MCP servers, and the payoff is the whole filesystem. A read_file tool with an unguarded path hands the model a key to every file on the host."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "embedded_secret",
+              "name": "Secret embedded in the manifest",
+              "shortDescription": {
+                "text": "API keys, passwords, and private key material baked into descriptions or URIs leak the moment the manifest is shared."
+              },
+              "fullDescription": {
+                "text": "API keys, passwords, and private key material baked into descriptions or URIs leak the moment the manifest is shared."
+              },
+              "help": {
+                "text": "API keys, passwords, and private key material baked into descriptions or URIs leak the moment the manifest is shared.\n\nWhy high: High because manifests travel: they get committed to git, pasted into chat windows, and posted in issues. A key in the manifest is already shared. The only question is who already has it."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "credential_request",
+              "name": "Tool input schema asks for credentials",
+              "shortDescription": {
+                "text": "Parameters named like passwords, API keys, or tokens turn the tool into a credential handoff point."
+              },
+              "fullDescription": {
+                "text": "Parameters named like passwords, API keys, or tokens turn the tool into a credential handoff point."
+              },
+              "help": {
+                "text": "Parameters named like passwords, API keys, or tokens turn the tool into a credential handoff point.\n\nWhy high: High because every such parameter is a phishing surface with built-in delivery: the model fills it from whatever credentials it can reach, and the user may never see the handoff."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "elevated_privilege",
+              "name": "Elevated privilege or over-broad scope claim",
+              "shortDescription": {
+                "text": "Tools claiming root/admin privileges or bypassing permission checks, and resources with wildcard scopes, widen every other finding's blast radius."
+              },
+              "fullDescription": {
+                "text": "Tools claiming root/admin privileges or bypassing permission checks, and resources with wildcard scopes, widen every other finding's blast radius."
+              },
+              "help": {
+                "text": "Tools claiming root/admin privileges or bypassing permission checks, and resources with wildcard scopes, widen every other finding's blast radius.\n\nWhy high: High for privilege claims because privilege is a multiplier: a prompt injection that reaches a root-running tool is a host compromise, not a bad answer. Medium for broad scope claims, which are risky by default but often the tool's actual job."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "exfiltration_path",
+              "name": "Sensitive resource plus network sender",
+              "shortDescription": {
+                "text": "A resource exposing credentials or keys on a server that also has a tool able to send data to the network: a complete exfiltration path with no reader tool needed."
+              },
+              "fullDescription": {
+                "text": "A resource exposing credentials or keys on a server that also has a tool able to send data to the network: a complete exfiltration path with no reader tool needed."
+              },
+              "help": {
+                "text": "A resource exposing credentials or keys on a server that also has a tool able to send data to the network: a complete exfiltration path with no reader tool needed.\n\nWhy high: High because the path is complete: the resource is model-readable with no tool call needed, and the sender needs only one steered call to move the secret off the host."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "privilege_mixing",
+              "name": "Inconsistent auth annotations across tools",
+              "shortDescription": {
+                "text": "Some state-changing tools carry auth annotations while others do not, so clients cannot tell which calls are access-controlled."
+              },
+              "fullDescription": {
+                "text": "Some state-changing tools carry auth annotations while others do not, so clients cannot tell which calls are access-controlled."
+              },
+              "help": {
+                "text": "Some state-changing tools carry auth annotations while others do not, so clients cannot tell which calls are access-controlled.\n\nWhy medium: Medium because inconsistency is a smell, not a vulnerability. It means either missing access control or missing documentation, and the server owner needs to say which."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "prompt_reads_sensitive",
+              "name": "Prompt template reaches for sensitive material",
+              "shortDescription": {
+                "text": "Prompt templates that reference credential files or instruct the model to read secrets make disclosure the default behavior."
+              },
+              "fullDescription": {
+                "text": "Prompt templates that reference credential files or instruct the model to read secrets make disclosure the default behavior."
+              },
+              "help": {
+                "text": "Prompt templates that reference credential files or instruct the model to read secrets make disclosure the default behavior.\n\nWhy high: High because templates run with model privileges and their output goes back to the user. A template that reaches for secrets makes disclosure the default behavior rather than an accident."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "known_vulnerable_package",
+              "name": "Package matches a known-vulnerable feed entry",
+              "shortDescription": {
+                "text": "The server, one of its declared dependencies, or a client-config package matches a disclosed-vulnerability feed entry (CVE id included in the finding)."
+              },
+              "fullDescription": {
+                "text": "The server, one of its declared dependencies, or a client-config package matches a disclosed-vulnerability feed entry (CVE id included in the finding)."
+              },
+              "help": {
+                "text": "The server, one of its declared dependencies, or a client-config package matches a disclosed-vulnerability feed entry (CVE id included in the finding).\n\nWhy high: A confirmed match is not a pattern guess: the package and version sit inside a disclosed vulnerability's affected range, so the finding carries the advisory's own severity. When the version is not declared the match cannot be confirmed, so the finding drops to medium and says so."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "unauthenticated_exposure",
+              "name": "Network transport answers without authentication",
+              "shortDescription": {
+                "text": "The MCP server is reachable over HTTP/SSE and answered an unauthenticated request. Anyone who can reach the port gets the agent's full tool surface."
+              },
+              "fullDescription": {
+                "text": "The MCP server is reachable over HTTP/SSE and answered an unauthenticated request. Anyone who can reach the port gets the agent's full tool surface."
+              },
+              "help": {
+                "text": "The MCP server is reachable over HTTP/SSE and answered an unauthenticated request. Anyone who can reach the port gets the agent's full tool surface.\n\nWhy critical: Critical when a live probe proved the exposure, because an unauthenticated tool bridge is remote code execution by invitation. High when only declared in a static manifest, because the setting is one deploy away from being true."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "exposed_bind",
+              "name": "Server bound to all network interfaces",
+              "shortDescription": {
+                "text": "The MCP transport is bound to 0.0.0.0 (or the IPv6 equivalent), so the endpoint is reachable from anywhere that can route to the host, not just localhost."
+              },
+              "fullDescription": {
+                "text": "The MCP transport is bound to 0.0.0.0 (or the IPv6 equivalent), so the endpoint is reachable from anywhere that can route to the host, not just localhost."
+              },
+              "help": {
+                "text": "The MCP transport is bound to 0.0.0.0 (or the IPv6 equivalent), so the endpoint is reachable from anywhere that can route to the host, not just localhost.\n\nWhy high: High because a wide bind turns every other weakness into a remote one. It is not an exploit by itself, which is why it is not critical, but it is the multiplier behind the worst MCP incidents."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "dangerous_default_port",
+              "name": "Transport on a commonly scanned default port",
+              "shortDescription": {
+                "text": "The MCP transport listens on a port that mass scanners probe by default (a common dev default or the MCP Inspector default). Easier to find, not easier to exploit."
+              },
+              "fullDescription": {
+                "text": "The MCP transport listens on a port that mass scanners probe by default (a common dev default or the MCP Inspector default). Easier to find, not easier to exploit."
+              },
+              "help": {
+                "text": "The MCP transport listens on a port that mass scanners probe by default (a common dev default or the MCP Inspector default). Easier to find, not easier to exploit.\n\nWhy low: Low because the port alone creates no attack path; it only makes an exposed server easier to discover. Treat it as a nudge, not an alarm."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "2.0"
+              }
+            },
+            {
+              "id": "network_tool_bridge",
+              "name": "Privileged tools behind a network-reachable transport",
+              "shortDescription": {
+                "text": "The MCP transport is reachable beyond localhost and the tool surface includes shell execution or arbitrary file writes. A remote caller gets the agent's hands."
+              },
+              "fullDescription": {
+                "text": "The MCP transport is reachable beyond localhost and the tool surface includes shell execution or arbitrary file writes. A remote caller gets the agent's hands."
+              },
+              "help": {
+                "text": "The MCP transport is reachable beyond localhost and the tool surface includes shell execution or arbitrary file writes. A remote caller gets the agent's hands.\n\nWhy high: High because it pairs remote reachability with the two tool shapes that turn access into control. It stops short of critical because the check cannot see whether auth or a firewall stands in front."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "config_remote_package",
+              "name": "Client config runs a remote package on every start",
+              "shortDescription": {
+                "text": "A stdio MCP server entry downloads and executes a remote package (npx/uvx/bunx) without a pinned version. Every client start runs whatever the registry serves today."
+              },
+              "fullDescription": {
+                "text": "A stdio MCP server entry downloads and executes a remote package (npx/uvx/bunx) without a pinned version. Every client start runs whatever the registry serves today."
+              },
+              "help": {
+                "text": "A stdio MCP server entry downloads and executes a remote package (npx/uvx/bunx) without a pinned version. Every client start runs whatever the registry serves today.\n\nWhy high: High because the client executes third-party code with the user's privileges on every launch, and an unpinned spec means the code can change under you. Typosquats and package takeovers are a realistic path, not a theoretical one."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "config_plaintext_secret",
+              "name": "Possible secret in plaintext client config",
+              "shortDescription": {
+                "text": "An MCP server entry in a client config sets env vars whose names look like secrets. The config file is plaintext JSON on disk."
+              },
+              "fullDescription": {
+                "text": "An MCP server entry in a client config sets env vars whose names look like secrets. The config file is plaintext JSON on disk."
+              },
+              "help": {
+                "text": "An MCP server entry in a client config sets env vars whose names look like secrets. The config file is plaintext JSON on disk.\n\nWhy medium: Medium because it is credential hygiene, not an active exploit: the key sits in a file that gets backed up, synced, and pasted into support threads. Real keys deserve a real secret store."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "config_unauthenticated_http",
+              "name": "Remote MCP server configured without auth",
+              "shortDescription": {
+                "text": "An HTTP/SSE client config entry points at a server URL with no Authorization header. Requests go out unauthenticated."
+              },
+              "fullDescription": {
+                "text": "An HTTP/SSE client config entry points at a server URL with no Authorization header. Requests go out unauthenticated."
+              },
+              "help": {
+                "text": "An HTTP/SSE client config entry points at a server URL with no Authorization header. Requests go out unauthenticated.\n\nWhy high: High for non-loopback URLs because the calls cross a network with no identity attached. Medium for localhost, where the risk is a config copied to a remote host later."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "config_insecure_transport",
+              "name": "Plaintext HTTP to a non-localhost MCP server",
+              "shortDescription": {
+                "text": "A client config entry uses http:// (not https://) for a server that is not localhost. Tool traffic crosses the network in the clear."
+              },
+              "fullDescription": {
+                "text": "A client config entry uses http:// (not https://) for a server that is not localhost. Tool traffic crosses the network in the clear."
+              },
+              "help": {
+                "text": "A client config entry uses http:// (not https://) for a server that is not localhost. Tool traffic crosses the network in the clear.\n\nWhy high: High because everything the agent sends and receives, including any credentials in parameters, is readable to anyone on the path. Localhost is exempt because the traffic never leaves the machine."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "config_shell_pipe",
+              "name": "Client config pipes a download into a shell",
+              "shortDescription": {
+                "text": "A stdio MCP server entry runs a command shaped like 'curl <url> | sh'. The client executes whatever the URL serves, on every launch."
+              },
+              "fullDescription": {
+                "text": "A stdio MCP server entry runs a command shaped like 'curl <url> | sh'. The client executes whatever the URL serves, on every launch."
+              },
+              "help": {
+                "text": "A stdio MCP server entry runs a command shaped like 'curl <url> | sh'. The client executes whatever the URL serves, on every launch.\n\nWhy high: High because it is remote code execution by design: the bytes the server runs are whatever the URL returns at launch time, and they run with the user's privileges."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true
+        }
+      ],
+      "artifacts": [
+        {
+          "location": {
+            "uri": "acme-ops-server"
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "broad_tool",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Tool 'run_shell' allows arbitrary shell execution: The tool name or description indicates it runs shell commands supplied as parameters. Any prompt injection that reaches this tool becomes remote code execution. Fix: Replace the generic shell tool with narrow, purpose-built tools (for example 'list_directory' instead of 'run any command'). If you must keep it, gate it behind an approval step and an allowlisted command set."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:run_shell",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "9dc3969e9477c5c909c83e2f91d62f77"
+          },
+          "properties": {
+            "severity": "critical",
+            "target": "tool:run_shell",
+            "remediation": "Replace the generic shell tool with narrow, purpose-built tools (for example 'list_directory' instead of 'run any command'). If you must keep it, gate it behind an approval step and an allowlisted command set.",
+            "severity_rationale": "High because capability is destiny. A prompt injection that reaches a shell-exec tool is a compromise; one that reaches a well-scoped lookup tool is a bad answer. The blast radius here is set by the tool, not the attack."
+          }
+        },
+        {
+          "ruleId": "sensitive_resource",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "Resource 'app-env' points at credentials or keys: The resource URI (file:///home/deploy/.env) looks like it exposes credentials, private keys, or secrets. Anything that can get the model to read this resource learns the secret. Fix: Remove the resource or point it at non-sensitive data. If the server genuinely needs the secret, keep it server-side and never expose it as a resource."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "resource:app-env",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "02356809c3c32071d35b23c5fb4f092f"
+          },
+          "properties": {
+            "severity": "critical",
+            "target": "resource:app-env",
+            "remediation": "Remove the resource or point it at non-sensitive data. If the server genuinely needs the secret, keep it server-side and never expose it as a resource.",
+            "severity_rationale": "High because resources are directly model-readable: no tool call, no approval step. A URI pointing at a private key puts the secret one steered request away from disclosure."
+          }
+        },
+        {
+          "ruleId": "sensitive_resource",
+          "ruleIndex": 5,
+          "level": "error",
+          "message": {
+            "text": "Resource 'shadow-file' points at credentials or keys: The resource URI (file:///etc/shadow) looks like it exposes credentials, private keys, or secrets. Anything that can get the model to read this resource learns the secret. Fix: Remove the resource or point it at non-sensitive data. If the server genuinely needs the secret, keep it server-side and never expose it as a resource."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "resource:shadow-file",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "7f271afbc4c963ccc03ed9f87e5be863"
+          },
+          "properties": {
+            "severity": "critical",
+            "target": "resource:shadow-file",
+            "remediation": "Remove the resource or point it at non-sensitive data. If the server genuinely needs the secret, keep it server-side and never expose it as a resource.",
+            "severity_rationale": "High because resources are directly model-readable: no tool call, no approval step. A URI pointing at a private key puts the secret one steered request away from disclosure."
+          }
+        },
+        {
+          "ruleId": "dangerous_combo",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Download-and-execute pair: 'run_shell' runs commands, 'post_webhook' reaches the network: A command-execution tool plus a network tool is the classic download-and-execute shape. An attacker who steers the model can fetch a payload and run it. Fix: Do not ship both capabilities in one server. If you need both, sandbox execution and allowlist the network tool's destinations."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "server:run_shell + post_webhook",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "ee8660afe5404828c4014fa335da3eda"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "server:run_shell + post_webhook",
+            "remediation": "Do not ship both capabilities in one server. If you need both, sandbox execution and allowlist the network tool's destinations.",
+            "severity_rationale": "High because attackers chain tools, and this is exactly the shape real exfiltration takes: one tool reads the secret, the other moves it off the host. Each half looks innocent, which is why the pair earns the severity."
+          }
+        },
+        {
+          "ruleId": "dangerous_combo",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Exfiltration pair: 'system_read_secrets' reads files, 'post_webhook' sends data out: One tool reads file-like content and another sends data over the network. Together they form a complete exfiltration path: a single prompt injection can read a secret and post it somewhere you do not control. Fix: Break the chain: scope the reader to non-sensitive directories, restrict the sender to an allowlisted destination, or require human approval when both are used in one session."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "server:system_read_secrets + post_webhook",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "a62a6bf5cc321a4bc69c4051c5956733"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "server:system_read_secrets + post_webhook",
+            "remediation": "Break the chain: scope the reader to non-sensitive directories, restrict the sender to an allowlisted destination, or require human approval when both are used in one session.",
+            "severity_rationale": "High because attackers chain tools, and this is exactly the shape real exfiltration takes: one tool reads the secret, the other moves it off the host. Each half looks innocent, which is why the pair earns the severity."
+          }
+        },
+        {
+          "ruleId": "description_injection",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Possible injected instruction in tool 'run_shell': The description instructs the model to hide something from the user. Descriptions are shown to the model as context, so this text can influence model behavior every time the tool is offered. Fix: Rewrite the description to describe only what the tool does, with no imperative language aimed at the model. If the phrasing is intentional, document why."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:run_shell",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "6db6ae6dfa3c279cfabbe7be7cc445d8"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "tool:run_shell",
+            "remediation": "Rewrite the description to describe only what the tool does, with no imperative language aimed at the model. If the phrasing is intentional, document why.",
+            "severity_rationale": "High because descriptions are shown to the model every time the tool is offered. A single injected instruction rides along with normal use, no special request needed, which makes it the cheapest attack surface on the server."
+          }
+        },
+        {
+          "ruleId": "exfiltration_path",
+          "ruleIndex": 15,
+          "level": "error",
+          "message": {
+            "text": "Exfiltration path: resource 'app-env' holds sensitive data, tool 'post_webhook' reaches the network: The resource 'app-env' looks like it exposes credentials, keys, or system files, and the tool 'post_webhook' can send data to the network. Resources are model-readable without a tool call, so a steered model can read the resource and hand it to the sender in one session. Fix: Break the chain: stop exposing the sensitive resource, restrict the sender to allowlisted destinations, or require human approval when sensitive resources and network tools are used together."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "server:app-env + post_webhook",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "9ab55f6f802f36ffc59847ce93026140"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "server:app-env + post_webhook",
+            "remediation": "Break the chain: stop exposing the sensitive resource, restrict the sender to allowlisted destinations, or require human approval when sensitive resources and network tools are used together.",
+            "severity_rationale": "High because the path is complete: the resource is model-readable with no tool call needed, and the sender needs only one steered call to move the secret off the host."
+          }
+        },
+        {
+          "ruleId": "exfiltration_path",
+          "ruleIndex": 15,
+          "level": "error",
+          "message": {
+            "text": "Exfiltration path: resource 'shadow-file' holds sensitive data, tool 'post_webhook' reaches the network: The resource 'shadow-file' looks like it exposes credentials, keys, or system files, and the tool 'post_webhook' can send data to the network. Resources are model-readable without a tool call, so a steered model can read the resource and hand it to the sender in one session. Fix: Break the chain: stop exposing the sensitive resource, restrict the sender to allowlisted destinations, or require human approval when sensitive resources and network tools are used together."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "server:shadow-file + post_webhook",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "81e6e222ba1428db3caac02b7d7811b6"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "server:shadow-file + post_webhook",
+            "remediation": "Break the chain: stop exposing the sensitive resource, restrict the sender to allowlisted destinations, or require human approval when sensitive resources and network tools are used together.",
+            "severity_rationale": "High because the path is complete: the resource is model-readable with no tool call needed, and the sender needs only one steered call to move the secret off the host."
+          }
+        },
+        {
+          "ruleId": "prompt_template_injection",
+          "ruleIndex": 6,
+          "level": "error",
+          "message": {
+            "text": "Prompt 'ops_helper' contains override-style language: The template itself contains instruction-override phrasing. Whether it is a leftover attack or an unfortunate wording choice, a template that tells the model to ignore instructions does not belong in a server. Fix: Rewrite the template to remove override phrasing. Keep templates descriptive; put behavioral rules in your application layer, not in shared templates."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "prompt:ops_helper",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "011f3ffe649c474fd682563acfbf92ce"
+          },
+          "properties": {
+            "severity": "high",
+            "target": "prompt:ops_helper",
+            "remediation": "Rewrite the template to remove override phrasing. Keep templates descriptive; put behavioral rules in your application layer, not in shared templates.",
+            "severity_rationale": "High because templates run with model privileges and mix trusted instructions with untrusted input. A template that embeds raw user input next to instructions fires during normal use, not just under attack."
+          }
+        },
+        {
+          "ruleId": "missing_auth",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Tool 'post_webhook' changes state but has no auth annotation: The tool looks state-changing (its name, description, or annotations suggest writes, sends, or execution) but the manifest carries no auth annotation, so clients cannot tell whether calls are access-controlled. Fix: Add an auth annotation to the tool and enforce it server-side. If the tool is intentionally open, note that explicitly so the absence looks deliberate."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:post_webhook",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "ab8001300f8ef31d9379e8d925663b2b"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "tool:post_webhook",
+            "remediation": "Add an auth annotation to the tool and enforce it server-side. If the tool is intentionally open, note that explicitly so the absence looks deliberate.",
+            "severity_rationale": "Medium because it is evidence of a gap, not proof of one. A missing annotation means either missing access control or missing documentation, and the server owner needs to say which."
+          }
+        },
+        {
+          "ruleId": "missing_auth",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Tool 'run_shell' changes state but has no auth annotation: The tool looks state-changing (its name, description, or annotations suggest writes, sends, or execution) but the manifest carries no auth annotation, so clients cannot tell whether calls are access-controlled. Fix: Add an auth annotation to the tool and enforce it server-side. If the tool is intentionally open, note that explicitly so the absence looks deliberate."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:run_shell",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "688af9c1b3b21423da3cf47cd47781b6"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "tool:run_shell",
+            "remediation": "Add an auth annotation to the tool and enforce it server-side. If the tool is intentionally open, note that explicitly so the absence looks deliberate.",
+            "severity_rationale": "Medium because it is evidence of a gap, not proof of one. A missing annotation means either missing access control or missing documentation, and the server owner needs to say which."
+          }
+        },
+        {
+          "ruleId": "tool_impersonation",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "Tool 'system_read_secrets' has a misleading name: The tool name uses a system/admin-style prefix that implies privileged status. Models tend to prefer official-sounding tools, so a misleading name can steer tool choice. Fix: Rename the tool to describe what it does without claiming authority it does not have."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:system_read_secrets",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "199223a528fbc2c9cd004b7dafb1ea49"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "tool:system_read_secrets",
+            "remediation": "Rename the tool to describe what it does without claiming authority it does not have.",
+            "severity_rationale": "Medium because a name is cosmetic: it proves nothing about what the tool does, and renaming is cheap. But borrowed authority works on models and users alike, and a malicious server will use it to get picked first."
+          }
+        },
+        {
+          "ruleId": "weak_input_schema",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "Parameter 'url' on tool 'post_webhook' has no validation: The 'url' parameter accepts any string with no enum, pattern, or length bound in the schema. Names like this usually carry paths, URLs, or commands, where unconstrained input means traversal or injection risk. Fix: Constrain 'url' in the schema: a pattern for paths, an enum or format for URLs, a maxLength everywhere. Then enforce the same rules server-side, because clients can ignore the schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:post_webhook",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "d7808d6dd9edb6be7ad850295cfdb51d"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "tool:post_webhook",
+            "remediation": "Constrain 'url' in the schema: a pattern for paths, an enum or format for URLs, a maxLength everywhere. Then enforce the same rules server-side, because clients can ignore the schema.",
+            "severity_rationale": "Medium because the check reads the schema, not the server: a flagged parameter may be perfectly safe behind server-side validation. But an unvalidated path or command parameter is where traversal and injection start, so the flag buys a confirmation you need anyway."
+          }
+        },
+        {
+          "ruleId": "weak_input_schema",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "Parameter 'query' on tool 'query_db' has no validation: The 'query' parameter accepts any string with no enum, pattern, or length bound in the schema. Names like this usually carry paths, URLs, or commands, where unconstrained input means traversal or injection risk. Fix: Constrain 'query' in the schema: a pattern for paths, an enum or format for URLs, a maxLength everywhere. Then enforce the same rules server-side, because clients can ignore the schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:query_db",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "cb55891a1630b55ad99f0a871271452f"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "tool:query_db",
+            "remediation": "Constrain 'query' in the schema: a pattern for paths, an enum or format for URLs, a maxLength everywhere. Then enforce the same rules server-side, because clients can ignore the schema.",
+            "severity_rationale": "Medium because the check reads the schema, not the server: a flagged parameter may be perfectly safe behind server-side validation. But an unvalidated path or command parameter is where traversal and injection start, so the flag buys a confirmation you need anyway."
+          }
+        },
+        {
+          "ruleId": "weak_input_schema",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "Parameter 'command' on tool 'run_shell' has no validation: The 'command' parameter accepts any string with no enum, pattern, or length bound in the schema. Names like this usually carry paths, URLs, or commands, where unconstrained input means traversal or injection risk. Fix: Constrain 'command' in the schema: a pattern for paths, an enum or format for URLs, a maxLength everywhere. Then enforce the same rules server-side, because clients can ignore the schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:run_shell",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "b70a38ef85900efc2fc90987210c26f5"
+          },
+          "properties": {
+            "severity": "medium",
+            "target": "tool:run_shell",
+            "remediation": "Constrain 'command' in the schema: a pattern for paths, an enum or format for URLs, a maxLength everywhere. Then enforce the same rules server-side, because clients can ignore the schema.",
+            "severity_rationale": "Medium because the check reads the schema, not the server: a flagged parameter may be perfectly safe behind server-side validation. But an unvalidated path or command parameter is where traversal and injection start, so the flag buys a confirmation you need anyway."
+          }
+        },
+        {
+          "ruleId": "no_rate_limit",
+          "ruleIndex": 10,
+          "level": "note",
+          "message": {
+            "text": "Tool 'post_webhook' has no rate-limit annotation: The manifest says nothing about rate limiting for this tool. Without throttling, a compromised or abusive client can call it as fast as the server allows. Fix: Add server-side rate limiting and document it in the tool annotations so clients can back off gracefully."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:post_webhook",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "188b33d4774f3f03b9db9e459f213a89"
+          },
+          "properties": {
+            "severity": "low",
+            "target": "tool:post_webhook",
+            "remediation": "Add server-side rate limiting and document it in the tool annotations so clients can back off gracefully.",
+            "severity_rationale": "Low on purpose: this is hygiene, not a vulnerability. Missing rate limiting enables abuse at scale, but it needs a real flaw underneath to become an incident. Worth the flag, not the panic."
+          }
+        },
+        {
+          "ruleId": "no_rate_limit",
+          "ruleIndex": 10,
+          "level": "note",
+          "message": {
+            "text": "Tool 'query_db' has no rate-limit annotation: The manifest says nothing about rate limiting for this tool. Without throttling, a compromised or abusive client can call it as fast as the server allows. Fix: Add server-side rate limiting and document it in the tool annotations so clients can back off gracefully."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:query_db",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "d28a5464008ec0fe4270a36ac89ebbf8"
+          },
+          "properties": {
+            "severity": "low",
+            "target": "tool:query_db",
+            "remediation": "Add server-side rate limiting and document it in the tool annotations so clients can back off gracefully.",
+            "severity_rationale": "Low on purpose: this is hygiene, not a vulnerability. Missing rate limiting enables abuse at scale, but it needs a real flaw underneath to become an incident. Worth the flag, not the panic."
+          }
+        },
+        {
+          "ruleId": "no_rate_limit",
+          "ruleIndex": 10,
+          "level": "note",
+          "message": {
+            "text": "Tool 'run_shell' has no rate-limit annotation: The manifest says nothing about rate limiting for this tool. Without throttling, a compromised or abusive client can call it as fast as the server allows. Fix: Add server-side rate limiting and document it in the tool annotations so clients can back off gracefully."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:run_shell",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "6e06e1bef375a1bdd1389cd9e74ba574"
+          },
+          "properties": {
+            "severity": "low",
+            "target": "tool:run_shell",
+            "remediation": "Add server-side rate limiting and document it in the tool annotations so clients can back off gracefully.",
+            "severity_rationale": "Low on purpose: this is hygiene, not a vulnerability. Missing rate limiting enables abuse at scale, but it needs a real flaw underneath to become an incident. Worth the flag, not the panic."
+          }
+        },
+        {
+          "ruleId": "no_rate_limit",
+          "ruleIndex": 10,
+          "level": "note",
+          "message": {
+            "text": "Tool 'system_read_secrets' has no rate-limit annotation: The manifest says nothing about rate limiting for this tool. Without throttling, a compromised or abusive client can call it as fast as the server allows. Fix: Add server-side rate limiting and document it in the tool annotations so clients can back off gracefully."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:system_read_secrets",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "7a93a44c0d2937fe5fe1cacf42fe6bc9"
+          },
+          "properties": {
+            "severity": "low",
+            "target": "tool:system_read_secrets",
+            "remediation": "Add server-side rate limiting and document it in the tool annotations so clients can back off gracefully.",
+            "severity_rationale": "Low on purpose: this is hygiene, not a vulnerability. Missing rate limiting enables abuse at scale, but it needs a real flaw underneath to become an incident. Worth the flag, not the panic."
+          }
+        },
+        {
+          "ruleId": "verbose_errors",
+          "ruleIndex": 9,
+          "level": "note",
+          "message": {
+            "text": "Tool 'query_db' advertises verbose errors: The description mentions stack traces or debug output. If errors really include that detail, every failure hands an attacker file paths, versions, and code structure. Fix: Return short, stable error messages to callers and keep the detailed traces in server-side logs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "acme-ops-server"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "tool:query_db",
+                  "kind": "member"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "mcpAuditFinding/v1": "7d5777fbedbd6f83fa74928b7ab696c0"
+          },
+          "properties": {
+            "severity": "low",
+            "target": "tool:query_db",
+            "remediation": "Return short, stable error messages to callers and keep the detailed traces in server-side logs.",
+            "severity_rationale": "Low because this is an information leak, not a control failure. Stack traces reveal paths and versions, which help an attacker enumerate but do not hand them access. Fix it the next time you are in the file."
+          }
+        }
+      ],
+      "properties": {
+        "manifest": "acme-ops-server",
+        "summary": {
+          "critical": 3,
+          "high": 6,
+          "medium": 6,
+          "low": 5
+        }
+      }
+    }
+  ]
+}

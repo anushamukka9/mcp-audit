@@ -12,6 +12,7 @@ get the same output the CLI produces:
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 
@@ -59,37 +60,125 @@ def format_markdown(report: AuditReport) -> str:
 
 _SARIF_LEVELS = {"critical": "error", "high": "error", "medium": "warning", "low": "note"}
 
+# GitHub code scanning reads this string score to rank alerts.
+_SARIF_SECURITY_SEVERITY = {"critical": "9.5", "high": "8.0", "medium": "5.0", "low": "2.0"}
+
 
 def _sarif_level(severity: str) -> str:
     return _SARIF_LEVELS[severity]
 
 
+def _sarif_fingerprint(check_id: str, target: str, title: str) -> str:
+    """Stable partial fingerprint so code scanning can track one alert.
+
+    The same check on the same target with the same title hashes the
+    same way on every run, so GitHub can tell a still-open alert from
+    a new one without any line numbers (a manifest has none).
+    """
+    digest = hashlib.sha256(f"{check_id}\n{target}\n{title}".encode()).hexdigest()
+    return digest[:32]
+
+
 def format_sarif(report: AuditReport) -> str:
-    """Minimal SARIF 2.1.0 output for CI code-scanning ingestion."""
-    rules = [
-        {
-            "id": check.id,
-            "name": check.title,
-            "shortDescription": {"text": check.description},
-        }
-        for check in default_checks()
-    ]
-    results = [
-        {
-            "ruleId": f.check_id,
-            "level": _sarif_level(f.severity),
-            "message": {"text": f"{f.title}: {f.explanation}"},
-            "locations": [{"physicalLocation": {"artifactLocation": {"uri": f.target}}}],
-        }
-        for f in report.findings
-    ]
+    """Full SARIF 2.1.0 output for GitHub code scanning and other consumers.
+
+    Rules carry the check description, the severity rationale as help
+    text, a default level, and a security-severity score. Results carry
+    a rule index, the remediation in the message and in properties, a
+    logical location naming the manifest element, and a stable partial
+    fingerprint. The scanned manifest is listed as the run artifact:
+    targets like ``tool:run_shell`` are manifest elements, not files,
+    so they live in logicalLocations, never dressed up as file paths.
+    """
+    checks = default_checks()
+    rule_index = {check.id: i for i, check in enumerate(checks)}
+    rules = []
+    for check in checks:
+        help_text = check.description
+        if check.severity_rationale:
+            help_text += f"\n\nWhy {check.default_severity}: {check.severity_rationale}"
+        rules.append(
+            {
+                "id": check.id,
+                "name": check.title,
+                "shortDescription": {"text": check.description},
+                "fullDescription": {"text": check.description},
+                "help": {"text": help_text},
+                "defaultConfiguration": {"level": _sarif_level(check.default_severity)},
+                "properties": {
+                    "tags": ["security", "mcp"],
+                    "precision": "high",
+                    "security-severity": _SARIF_SECURITY_SEVERITY[check.default_severity],
+                },
+            }
+        )
+    # A custom check passed to audit_server is not in the default rule
+    # list. Give its findings a rule too, built from the first finding,
+    # so every ruleId in the results resolves to a rule in the driver.
+    for f in report.findings:
+        if f.check_id not in rule_index:
+            rule_index[f.check_id] = len(rules)
+            rules.append(
+                {
+                    "id": f.check_id,
+                    "name": f.title,
+                    "shortDescription": {"text": f.title},
+                    "fullDescription": {"text": f.title},
+                    "help": {"text": f.explanation},
+                    "defaultConfiguration": {"level": _sarif_level(f.severity)},
+                    "properties": {
+                        "tags": ["security", "mcp"],
+                        "precision": "high",
+                        "security-severity": _SARIF_SECURITY_SEVERITY[f.severity],
+                    },
+                }
+            )
+    results = []
+    for f in report.findings:
+        results.append(
+            {
+                "ruleId": f.check_id,
+                "ruleIndex": rule_index.get(f.check_id, 0),
+                "level": _sarif_level(f.severity),
+                "message": {"text": f"{f.title}: {f.explanation} Fix: {f.remediation}"},
+                "locations": [
+                    {
+                        "physicalLocation": {"artifactLocation": {"uri": report.manifest_name}},
+                        "logicalLocations": [{"name": f.target, "kind": "member"}],
+                    }
+                ],
+                "partialFingerprints": {
+                    "mcpAuditFinding/v1": _sarif_fingerprint(f.check_id, f.target, f.title)
+                },
+                "properties": {
+                    "severity": f.severity,
+                    "target": f.target,
+                    "remediation": f.remediation,
+                    "severity_rationale": f.severity_rationale,
+                },
+            }
+        )
     sarif = {
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
         "runs": [
             {
-                "tool": {"driver": {"name": "mcp-audit", "version": __version__, "rules": rules}},
+                "tool": {
+                    "driver": {
+                        "name": "mcp-audit",
+                        "version": __version__,
+                        "semanticVersion": __version__,
+                        "informationUri": "https://github.com/anushamukka9/mcp-audit",
+                        "rules": rules,
+                    }
+                },
+                "invocations": [{"executionSuccessful": True}],
+                "artifacts": [{"location": {"uri": report.manifest_name}}],
                 "results": results,
+                "properties": {
+                    "manifest": report.manifest_name,
+                    "summary": report.counts(),
+                },
             }
         ],
     }
