@@ -363,6 +363,16 @@ check the server, then decide.
 Fail the build or upload SARIF to code scanning. See
 [docs/ci-usage.md](docs/ci-usage.md) for copy-paste workflow snippets.
 
+The SARIF export is a full one, not a bare result list: every check
+becomes a rule with help text, a default level, and a
+security-severity score, and every result carries the fix, the
+manifest element it points at as a logical location, and a stable
+fingerprint so GitHub tracks the same alert across uploads instead
+of opening a new one each run. A generated example for the bundled
+vulnerable manifest is in `examples/sample.sarif`. See
+[docs/sarif.md](docs/sarif.md) for the details and the honest limits
+(no line numbers, because a manifest scan has none).
+
 ## Honest limitations
 
 - The static checks read the manifest, not the server. They cannot verify that
@@ -411,6 +421,9 @@ Fail the build or upload SARIF to code scanning. See
   client-config scanner
 - [x] 0.6.0: CVE feed check (known-vulnerable package matching against
   a bundled offline snapshot, swappable with `--cve-feed`)
+- [x] 0.8.0: full SARIF 2.1.0 export (rule metadata with
+  security-severity scores, stable fingerprints, logical locations,
+  and a sample report in `examples/`)
 - More pair checks (prompt that reads a sensitive resource is done;
   remaining: auth tool + anonymous tool on the same server)
 - Larger, community-sourced benchmark manifests

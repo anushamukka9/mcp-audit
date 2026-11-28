@@ -24,14 +24,18 @@ server), then tighten it as you clear the backlog.
     mcp-audit scan path/to/manifest.json --format sarif --fail-on never > mcp-audit.sarif
 
 - name: Upload SARIF
-  uses: github/codeql-action/upload-sarif@v3
+  uses: github/codeql-action/upload-sarif@v4
   with:
     sarif_file: mcp-audit.sarif
 ```
 
 Findings show up under the repository's Security tab, next to your other
 code-scanning alerts. Critical and high findings map to SARIF `error`,
-medium to `warning`, low to `note`.
+medium to `warning`, low to `note`. Each rule carries a security-severity
+score for ranking, each result carries the fix and a stable fingerprint
+so repeat uploads track the same alert instead of duplicating it, and
+`examples/sample.sarif` in the repo shows the exact output shape. See
+[sarif](sarif.md) for what is in the file and what it cannot claim.
 
 ## Keep a policy file in the repo
 
