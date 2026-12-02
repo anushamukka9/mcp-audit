@@ -1,6 +1,10 @@
 # CI usage
 
 Audit your MCP server on every pull request. Two patterns work well.
+For the SARIF pattern there is also a complete, ready to copy workflow
+in `examples/github-actions/`, with a walkthrough of the setup and the
+mistakes that stop alerts from appearing. Start there if you want the
+whole thing at once; the snippets below are the short version.
 
 ## Fail the build on new issues
 

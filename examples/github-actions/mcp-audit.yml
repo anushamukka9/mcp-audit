@@ -1,0 +1,74 @@
+# Audit an MCP server manifest on every change and upload the findings
+# to GitHub code scanning, where they land in the Security tab as alerts
+# you can triage, assign, and track.
+#
+# Copy this file to .github/workflows/mcp-audit.yml in the repository
+# that holds your MCP server, and change the manifest path in the scan
+# step. The walkthrough in this folder (README.md) explains every piece
+# and the three mistakes that stop the alerts from showing up.
+name: MCP Audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # A weekly run catches new checks from new mcp-audit releases against
+  # a manifest that has not changed.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+# The upload step writes alerts to code scanning. Without
+# security-events: write it fails with a 403, which is the single most
+# common reason this workflow looks green and no alerts ever appear.
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Pin the version so a new release cannot change your alerts
+      # overnight. Bump it on purpose, in a pull request, like any
+      # other dependency.
+      - name: Install mcp-audit
+        run: pip install "mcp-audit==0.9.0"
+
+      # --fail-on high makes this step fail when a high or critical
+      # finding exists. continue-on-error keeps the job going so the
+      # SARIF still uploads; the gate step at the end turns the job red
+      # again. Change manifest.json to your manifest's path.
+      - name: Audit the manifest
+        id: audit
+        continue-on-error: true
+        run: |
+          mcp-audit scan manifest.json \
+            --format sarif --fail-on high > mcp-audit.sarif
+
+      # always() so the upload happens even when the scan step failed
+      # on findings. The category keeps this scan's alerts separate
+      # from other SARIF uploads (CodeQL, other manifests); give every
+      # manifest its own category.
+      - name: Upload SARIF to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: mcp-audit.sarif
+          category: mcp-audit
+
+      # The gate. Without this step, continue-on-error above would
+      # swallow the failure and the job would stay green no matter
+      # what the scan found.
+      - name: Fail the job if the audit failed
+        if: steps.audit.outcome == 'failure'
+        run: |
+          echo "mcp-audit found high or critical findings."
+          echo "See the Security tab (code scanning alerts) for details."
+          exit 1

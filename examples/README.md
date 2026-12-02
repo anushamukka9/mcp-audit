@@ -40,6 +40,20 @@ python examples/live_audit_demo.py
 python examples/live_audit_demo.py --format markdown
 ```
 
+## github-actions/
+
+A complete GitHub Actions workflow that audits a manifest on every
+pull request and uploads the findings to code scanning, plus a
+walkthrough of the setup and the three mistakes that stop the alerts
+from appearing (the missing `security-events` permission, the upload
+skipped because the scan step failed, and two scans sharing one
+category).
+
+```bash
+cp examples/github-actions/mcp-audit.yml .github/workflows/mcp-audit.yml
+# then change the manifest path in the scan step
+```
+
 ## client-configs/
 
 Sample client configs for `scan-config`, one per client shape:
