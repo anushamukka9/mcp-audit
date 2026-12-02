@@ -361,7 +361,9 @@ check the server, then decide.
 ## CI usage
 
 Fail the build or upload SARIF to code scanning. See
-[docs/ci-usage.md](docs/ci-usage.md) for copy-paste workflow snippets.
+[docs/ci-usage.md](docs/ci-usage.md) for copy-paste workflow snippets,
+or copy the complete workflow in `examples/github-actions/` and
+follow its walkthrough.
 
 The SARIF export is a full one, not a bare result list: every check
 becomes a rule with help text, a default level, and a
@@ -424,6 +426,10 @@ vulnerable manifest is in `examples/sample.sarif`. See
 - [x] 0.8.0: full SARIF 2.1.0 export (rule metadata with
   security-severity scores, stable fingerprints, logical locations,
   and a sample report in `examples/`)
+- [x] 0.9.0: a complete GitHub Actions code-scanning workflow in
+  `examples/github-actions/`, with a walkthrough of the permission,
+  upload-on-failure, and category details that decide whether the
+  alerts actually appear
 - More pair checks (prompt that reads a sensitive resource is done;
   remaining: auth tool + anonymous tool on the same server)
 - Larger, community-sourced benchmark manifests
