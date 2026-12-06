@@ -137,6 +137,14 @@ mcp-audit: client-config:mcp.json - 2 finding(s)
 
 See [docs/client-config.md](docs/client-config.md).
 
+Pass `--allowlist team_allowlist.json` and the scan also diffs the
+config against the servers your team approved: entries that are not
+on the list, and approved names pointing at a URL or command the
+list does not pin, come back as phantom servers. Localhost entries
+with no auth are flagged either way, as shadow servers: any process
+on the machine can call them, and they are the ones inventories
+miss. See [docs/allowlist.md](docs/allowlist.md).
+
 ## Known-vulnerable packages (CVE feed)
 
 Shape checks catch risky patterns. The feed check catches *named*
@@ -218,6 +226,8 @@ audited in memory and forgotten, never stored. See
 | `config_unauthenticated_http` | high/medium | Client config points at an HTTP/SSE server with no auth header |
 | `config_insecure_transport` | high | Client config uses `http://` to a non-localhost server |
 | `config_shell_pipe` | high | Client config command shaped like `curl <url> | sh` |
+| `config_phantom_server` | high | Client config server absent from a team allowlist, or pointing somewhere its allowlist pin does not allow |
+| `config_shadow_localhost` | high | Client config points at a localhost server with no auth header |
 
 Every severity comes with a rationale: each check documents why its
 findings get their severity (`Check.severity_rationale`, surfaced as
@@ -430,6 +440,9 @@ vulnerable manifest is in `examples/sample.sarif`. See
   `examples/github-actions/`, with a walkthrough of the permission,
   upload-on-failure, and category details that decide whether the
   alerts actually appear
+- [x] 0.10.0: phantom and shadow server scan for client configs: a
+  team allowlist diff (`--allowlist`, with URL and command pins) and
+  a no-auth localhost check, with fixtures and a runnable demo
 - More pair checks (prompt that reads a sensitive resource is done;
   remaining: auth tool + anonymous tool on the same server)
 - Larger, community-sourced benchmark manifests

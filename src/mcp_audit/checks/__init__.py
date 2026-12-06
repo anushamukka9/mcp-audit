@@ -1,11 +1,13 @@
-"""The twenty-eight checks, and the default set used by audit_server()."""
+"""The thirty checks, and the default set used by audit_server()."""
 
 from .approval_bypass import ApprovalBypassCheck
 from .base import Check
 from .broad_tool import BroadToolCheck
 from .config_insecure_transport import ConfigInsecureTransportCheck
+from .config_phantom_server import ConfigPhantomServerCheck
 from .config_plaintext_secret import ConfigPlaintextSecretCheck
 from .config_remote_package import ConfigRemotePackageCheck
+from .config_shadow_localhost import ConfigShadowLocalhostCheck
 from .config_shell_pipe import ConfigShellPipeCheck
 from .config_unauthenticated_http import ConfigUnauthenticatedHttpCheck
 from .credential_request import CredentialRequestCheck
@@ -69,6 +71,10 @@ def default_checks() -> list[Check]:
         ConfigUnauthenticatedHttpCheck(),
         ConfigInsecureTransportCheck(),
         ConfigShellPipeCheck(),
+        # Phantom check: inert unless the manifest carries a
+        # "team_allowlist" (built by scan_client_config --allowlist).
+        ConfigPhantomServerCheck(),
+        ConfigShadowLocalhostCheck(),
     ]
 
 
@@ -84,8 +90,10 @@ __all__ = [
     "ApprovalBypassCheck",
     "BroadToolCheck",
     "ConfigInsecureTransportCheck",
+    "ConfigPhantomServerCheck",
     "ConfigPlaintextSecretCheck",
     "ConfigRemotePackageCheck",
+    "ConfigShadowLocalhostCheck",
     "ConfigShellPipeCheck",
     "ConfigUnauthenticatedHttpCheck",
     "CredentialRequestCheck",

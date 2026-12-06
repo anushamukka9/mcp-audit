@@ -16,6 +16,7 @@ Quickstart:
     # mcp-audit scan manifest.json
 """
 
+from .allowlist import AllowlistEntry, TeamAllowlist, load_allowlist
 from .checks import Check, check_by_id, default_checks
 from .core import (
     CRITICAL,
@@ -29,7 +30,7 @@ from .core import (
 from .cve_feed import CveEntry, CveFeed, load_feed
 from .policy import AuditPolicy
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 
 def audit_server(
@@ -58,9 +59,11 @@ def audit_server(
 
 
 __all__ = [
+    "AllowlistEntry",
     "AuditPolicy",
     "CveEntry",
     "CveFeed",
+    "TeamAllowlist",
     "AuditReport",
     "CRITICAL",
     "Check",
@@ -70,6 +73,7 @@ __all__ = [
     "MEDIUM",
     "SEVERITIES",
     "audit_server",
+    "load_allowlist",
     "load_feed",
     "check_by_id",
     "default_checks",

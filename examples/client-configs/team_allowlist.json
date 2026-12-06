@@ -1,0 +1,1 @@
+{"allowed_servers":[{"command":"/usr/local/bin/server","name":"approved-local"},{"name":"approved-remote","url":"https://mcp.example.com/mcp"},{"name":"swapped-remote","url":"https://mcp.example.com/mcp"}]}

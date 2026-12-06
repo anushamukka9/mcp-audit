@@ -63,7 +63,14 @@ Sample client configs for `scan-config`, one per client shape:
   plaintext secret, unauthenticated HTTP, plaintext HTTP).
 - `client-configs/cursor_project_mcp.json`: a clean project-level
   Cursor config (`.cursor/mcp.json`). Zero findings.
+- `client-configs/shadow_mcp.json` with
+  `client-configs/team_allowlist.json`: a matched pair for the
+  phantom and shadow checks (one unlisted remote, one swapped
+  endpoint, one no-auth localhost server). `allowlist_demo.py`
+  runs just those two checks against them.
 
 ```bash
 mcp-audit scan-config --path examples/client-configs/windsurf_mcp_config.json
+mcp-audit scan-config --path examples/client-configs/shadow_mcp.json --allowlist examples/client-configs/team_allowlist.json
+python examples/allowlist_demo.py
 ```

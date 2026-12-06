@@ -39,7 +39,7 @@ jobs:
       # overnight. Bump it on purpose, in a pull request, like any
       # other dependency.
       - name: Install mcp-audit
-        run: pip install "mcp-audit==0.9.0"
+        run: pip install "mcp-audit==0.10.0"
 
       # --fail-on high makes this step fail when a high or critical
       # finding exists. continue-on-error keeps the job going so the

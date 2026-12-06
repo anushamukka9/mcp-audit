@@ -16,15 +16,18 @@ server manifests.
 
 from __future__ import annotations
 
+from urllib.parse import urlparse
+
 from ..core import Finding
 from .base import Check
 
-_LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1", "[::1]"}
+_LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 def _host_of(url: str) -> str:
-    rest = url.split("://", 1)[-1]
-    return rest.split("/", 1)[0].split("@")[-1].split(":")[0].lower()
+    # urlparse, not string splits: a bracketed IPv6 host like [::1]
+    # falls apart under split(":") and reads as a remote host.
+    return (urlparse(url).hostname or "").lower()
 
 
 def _has_auth(headers: dict) -> bool:

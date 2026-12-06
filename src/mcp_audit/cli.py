@@ -7,6 +7,7 @@ import json
 import sys
 
 from . import __version__, audit_server
+from .allowlist import load_allowlist
 from .checks import default_checks
 from .checks.known_vulnerable_package import KnownVulnerablePackageCheck
 from .client_config import scan_client_config, scan_discovered_configs
@@ -137,16 +138,26 @@ def cmd_scan_config(args: argparse.Namespace) -> int:
         print(f"error: cannot read CVE feed: {exc}", file=sys.stderr)
         return 2
 
+    allowlist = None
+    if args.allowlist:
+        try:
+            allowlist = load_allowlist(args.allowlist)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"error: cannot read allowlist: {exc}", file=sys.stderr)
+            return 2
+
     if args.path:
         try:
-            report = scan_client_config(args.path, checks=config_checks, policy=policy)
+            report = scan_client_config(
+                args.path, checks=config_checks, policy=policy, allowlist=allowlist
+            )
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             print(f"error: cannot read {args.path}: {exc}", file=sys.stderr)
             return 2
         jobs = [("config", args.path, report)]
     else:
         try:
-            jobs = scan_discovered_configs(checks=config_checks, policy=policy)
+            jobs = scan_discovered_configs(checks=config_checks, policy=policy, allowlist=allowlist)
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             print(f"error: cannot read a discovered config: {exc}", file=sys.stderr)
             return 2
@@ -287,8 +298,9 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Read MCP client config files and flag risky server entries: "
             "unpinned remote packages, plaintext secrets, unauthenticated "
-            "HTTP servers, plaintext HTTP off localhost, and piped "
-            "download-to-shell commands."
+            "HTTP servers, plaintext HTTP off localhost, piped "
+            "download-to-shell commands, servers missing from a team "
+            "allowlist, and localhost servers with no auth."
         ),
     )
     scfg.add_argument(
@@ -321,6 +333,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to a CVE feed JSON file for the known_vulnerable_package "
         "check. Defaults to the bundled snapshot; the scan stays offline "
         "either way.",
+    )
+    scfg.add_argument(
+        "--allowlist",
+        default=None,
+        help="Path to a team allowlist JSON file. When given, config "
+        "entries that are not on the list (or that point somewhere the "
+        "list does not pin) are flagged by config_phantom_server. "
+        "Without one, that check stays silent.",
     )
     scfg.set_defaults(func=cmd_scan_config)
     return parser

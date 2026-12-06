@@ -68,6 +68,7 @@ import sys
 from pathlib import Path
 
 from . import audit_server
+from .allowlist import TeamAllowlist
 from .core import AuditReport
 from .policy import AuditPolicy
 
@@ -186,26 +187,35 @@ def scan_client_config(
     checks: list | None = None,
     policy: AuditPolicy | None = None,
     source_label: str | None = None,
+    allowlist: TeamAllowlist | None = None,
 ) -> AuditReport:
     """Scan one client config file. Returns an AuditReport.
 
     ``source_label`` names the client the file belongs to (for
     example ``windsurf``); it defaults to the file name. The report
     format is the same whatever client wrote the file.
+
+    ``allowlist`` is a parsed team allowlist (see
+    ``mcp_audit.allowlist``). When given, it rides on the manifest so
+    the phantom-server check can diff the config against it. Without
+    one, that check stays silent.
     """
     config = load_config_file(path)
     source = source_label or Path(path).name
     servers = normalize_servers(config, source)
-    manifest = {
+    manifest: dict = {
         "server": {"name": f"client-config:{source}"},
         "client_servers": servers,
     }
+    if allowlist is not None:
+        manifest["team_allowlist"] = allowlist.to_dict()
     return audit_server(manifest, checks=checks, policy=policy)
 
 
 def scan_discovered_configs(
     checks: list | None = None,
     policy: AuditPolicy | None = None,
+    allowlist: TeamAllowlist | None = None,
 ) -> list[tuple[str, Path, AuditReport]]:
     """Scan every default config file that exists. Returns (source, path, report).
 
@@ -225,5 +235,5 @@ def scan_discovered_configs(
         if resolved in seen:
             continue
         seen.add(resolved)
-        results.append((source, path, scan_client_config(path, checks, policy, source)))
+        results.append((source, path, scan_client_config(path, checks, policy, source, allowlist)))
     return results
