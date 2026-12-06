@@ -46,6 +46,8 @@ the first label in the table order.
 | `config_unauthenticated_http` | high (remote) / medium (localhost) | HTTP/SSE entry with no Authorization header |
 | `config_insecure_transport` | high | `http://` (not `https://`) to a non-localhost host |
 | `config_shell_pipe` | high | command shaped like `curl <url> | sh`: the client executes whatever the URL serves, on every launch |
+| `config_phantom_server` | high | server missing from the team allowlist passed with `--allowlist`, or an allowlisted name pointing at a URL or command the list does not pin for it. Silent when no allowlist is passed. See [allowlist.md](allowlist.md) |
+| `config_shadow_localhost` | high | HTTP/SSE entry pointing at localhost, 127.0.0.1, or ::1 with no auth header: a server any local process can call, and one most inventories miss. See [allowlist.md](allowlist.md) |
 
 ## Supported formats
 
@@ -71,12 +73,19 @@ guessed at.
 
 Sample files live in `examples/client-configs/`:
 `windsurf_mcp_config.json` (a Windsurf config that trips four of the
-five checks) and `cursor_project_mcp.json` (a clean project config).
-Try them:
+five original checks) and `cursor_project_mcp.json` (a clean project
+config). Try them:
 
 ```bash
 mcp-audit scan-config --path examples/client-configs/windsurf_mcp_config.json
 mcp-audit scan-config --path examples/client-configs/cursor_project_mcp.json
+```
+
+For the phantom and shadow checks, `shadow_mcp.json` and
+`team_allowlist.json` in the same folder are a matched pair:
+
+```bash
+mcp-audit scan-config --path examples/client-configs/shadow_mcp.json --allowlist examples/client-configs/team_allowlist.json
 ```
 
 ## A note on secrets

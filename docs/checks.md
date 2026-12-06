@@ -38,6 +38,8 @@ also ships in each finding (`Finding.severity_rationale`, the JSON
 | `config_unauthenticated_http` | high/medium | Client config points at an HTTP/SSE server with no auth header (high off localhost, medium on it) | Unauthenticated calls crossing a real network carry no identity |
 | `config_insecure_transport` | high | `http://` to a non-localhost MCP server | Tool traffic, including credentials in parameters, is readable to anyone on the path |
 | `config_shell_pipe` | high | Client config command shaped like `curl <url> | sh` | Remote code execution by design, on every launch |
+| `config_phantom_server` | high | Client config server absent from the team allowlist, or an allowlisted name whose URL or command does not match its pin | An unapproved server runs with the client's privileges on every launch, and nobody reviewed it |
+| `config_shadow_localhost` | high | Client config points at a localhost HTTP/SSE server with no auth header | Loopback is shared with every local process and reachable from web pages; no auth means nothing refuses them |
 
 The live-transport checks (`unauthenticated_exposure`, `exposed_bind`,
 `dangerous_default_port`, `network_tool_bridge`) read the `transport`
@@ -45,8 +47,11 @@ block on `manifest["server"]`, which `mcp-audit live` fills in from a
 real probe. They stay silent on static manifests. The `config_*`
 checks read the `client_servers` list built by
 `mcp_audit.client_config.scan_client_config`, and stay silent on
-ordinary server manifests. See [live-audit.md](live-audit.md) and
-[client-config.md](client-config.md).
+ordinary server manifests. `config_phantom_server` additionally
+needs a `team_allowlist` on the manifest and stays silent without
+one. See [live-audit.md](live-audit.md),
+[client-config.md](client-config.md), and
+[allowlist.md](allowlist.md).
 
 The `known_vulnerable_package` check is the one check that does not
 reason about manifest shape: it compares declared package names
