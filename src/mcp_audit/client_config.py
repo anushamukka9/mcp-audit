@@ -188,6 +188,7 @@ def scan_client_config(
     policy: AuditPolicy | None = None,
     source_label: str | None = None,
     allowlist: TeamAllowlist | None = None,
+    oauth_metadata: dict | None = None,
 ) -> AuditReport:
     """Scan one client config file. Returns an AuditReport.
 
@@ -199,6 +200,13 @@ def scan_client_config(
     ``mcp_audit.allowlist``). When given, it rides on the manifest so
     the phantom-server check can diff the config against it. Without
     one, that check stays silent.
+
+    ``oauth_metadata`` is a parsed metadata mapping (see
+    ``mcp_audit.oauth_posture.load_metadata_file``). When given, even
+    as an empty dict, it rides on the manifest so the OAuth posture
+    check can grade each remote entry against the discovery documents
+    on file. Without one, that check stays silent. Nothing is fetched
+    either way.
     """
     config = load_config_file(path)
     source = source_label or Path(path).name
@@ -209,6 +217,8 @@ def scan_client_config(
     }
     if allowlist is not None:
         manifest["team_allowlist"] = allowlist.to_dict()
+    if oauth_metadata is not None:
+        manifest["oauth_metadata"] = oauth_metadata
     return audit_server(manifest, checks=checks, policy=policy)
 
 
@@ -216,6 +226,7 @@ def scan_discovered_configs(
     checks: list | None = None,
     policy: AuditPolicy | None = None,
     allowlist: TeamAllowlist | None = None,
+    oauth_metadata: dict | None = None,
 ) -> list[tuple[str, Path, AuditReport]]:
     """Scan every default config file that exists. Returns (source, path, report).
 
@@ -235,5 +246,11 @@ def scan_discovered_configs(
         if resolved in seen:
             continue
         seen.add(resolved)
-        results.append((source, path, scan_client_config(path, checks, policy, source, allowlist)))
+        results.append(
+            (
+                source,
+                path,
+                scan_client_config(path, checks, policy, source, allowlist, oauth_metadata),
+            )
+        )
     return results

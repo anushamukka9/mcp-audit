@@ -48,6 +48,7 @@ the first label in the table order.
 | `config_shell_pipe` | high | command shaped like `curl <url> | sh`: the client executes whatever the URL serves, on every launch |
 | `config_phantom_server` | high | server missing from the team allowlist passed with `--allowlist`, or an allowlisted name pointing at a URL or command the list does not pin for it. Silent when no allowlist is passed. See [allowlist.md](allowlist.md) |
 | `config_shadow_localhost` | high | HTTP/SSE entry pointing at localhost, 127.0.0.1, or ::1 with no auth header: a server any local process can call, and one most inventories miss. See [allowlist.md](allowlist.md) |
+| `config_oauth_posture` | high/medium/low | OAuth posture graded from discovery metadata you supply with `--oauth-metadata`: no authorization server advertised, no PKCE S256 offered, or no auth signal at all. Silent when no metadata file is passed. See [oauth-posture.md](oauth-posture.md) |
 
 ## Supported formats
 

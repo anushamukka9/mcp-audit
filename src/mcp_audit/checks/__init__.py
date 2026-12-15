@@ -1,9 +1,10 @@
-"""The thirty checks, and the default set used by audit_server()."""
+"""The thirty-one checks, and the default set used by audit_server()."""
 
 from .approval_bypass import ApprovalBypassCheck
 from .base import Check
 from .broad_tool import BroadToolCheck
 from .config_insecure_transport import ConfigInsecureTransportCheck
+from .config_oauth_posture import ConfigOAuthPostureCheck
 from .config_phantom_server import ConfigPhantomServerCheck
 from .config_plaintext_secret import ConfigPlaintextSecretCheck
 from .config_remote_package import ConfigRemotePackageCheck
@@ -75,6 +76,10 @@ def default_checks() -> list[Check]:
         # "team_allowlist" (built by scan_client_config --allowlist).
         ConfigPhantomServerCheck(),
         ConfigShadowLocalhostCheck(),
+        # OAuth posture check: inert unless the manifest carries an
+        # "oauth_metadata" mapping (built by scan_client_config
+        # --oauth-metadata, or the oauth-posture command).
+        ConfigOAuthPostureCheck(),
     ]
 
 
@@ -90,6 +95,7 @@ __all__ = [
     "ApprovalBypassCheck",
     "BroadToolCheck",
     "ConfigInsecureTransportCheck",
+    "ConfigOAuthPostureCheck",
     "ConfigPhantomServerCheck",
     "ConfigPlaintextSecretCheck",
     "ConfigRemotePackageCheck",

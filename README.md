@@ -145,6 +145,28 @@ with no auth are flagged either way, as shadow servers: any process
 on the machine can call them, and they are the ones inventories
 miss. See [docs/allowlist.md](docs/allowlist.md).
 
+## OAuth posture of remote servers
+
+Most remote MCP servers skip OAuth 2.1, even though the MCP
+authorization spec requires it. Save copies of a server's two
+discovery documents (Protected Resource Metadata, RFC 9728, and
+Authorization Server Metadata, RFC 8414) into one metadata file and
+grade the entry against them:
+
+```bash
+mcp-audit oauth-posture --config ~/.cursor/mcp.json --metadata oauth-metadata.json
+mcp-audit scan-config --oauth-metadata oauth-metadata.json
+```
+
+The report answers three questions per remote server: is an
+authorization server advertised, is PKCE S256 offered, or does the
+entry look unauthenticated on the evidence supplied. Report only:
+nothing is fetched and no server is probed, ever. What is and is
+not checked is stated in full in
+[docs/oauth-posture.md](docs/oauth-posture.md), and
+`examples/oauth_posture_demo.py` runs the bundled good, weak, and
+open examples end to end.
+
 ## Known-vulnerable packages (CVE feed)
 
 Shape checks catch risky patterns. The feed check catches *named*
@@ -228,6 +250,7 @@ audited in memory and forgotten, never stored. See
 | `config_shell_pipe` | high | Client config command shaped like `curl <url> | sh` |
 | `config_phantom_server` | high | Client config server absent from a team allowlist, or pointing somewhere its allowlist pin does not allow |
 | `config_shadow_localhost` | high | Client config points at a localhost server with no auth header |
+| `config_oauth_posture` | high/medium | Supplied OAuth discovery metadata shows no authorization server advertised, no PKCE S256 offered, or no auth signal at all. Opt-in with `--oauth-metadata`; silent otherwise |
 
 Every severity comes with a rationale: each check documents why its
 findings get their severity (`Check.severity_rationale`, surfaced as
@@ -443,6 +466,11 @@ vulnerable manifest is in `examples/sample.sarif`. See
 - [x] 0.10.0: phantom and shadow server scan for client configs: a
   team allowlist diff (`--allowlist`, with URL and command pins) and
   a no-auth localhost check, with fixtures and a runnable demo
+- [x] 0.11.0: OAuth posture check for remote servers in client
+  configs: authorization server advertised, PKCE S256 offered, or
+  unauthenticated, graded from supplied discovery metadata only
+  (`--oauth-metadata` and the `oauth-posture` command), with docs
+  stating exactly what is and is not checked
 - More pair checks (prompt that reads a sensitive resource is done;
   remaining: auth tool + anonymous tool on the same server)
 - Larger, community-sourced benchmark manifests

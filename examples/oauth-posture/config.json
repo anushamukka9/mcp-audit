@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "good-remote": {
+      "url": "https://mcp.example.com/mcp"
+    },
+    "local-files": {
+      "args": [
+        "--root",
+        "./docs"
+      ],
+      "command": "/usr/local/bin/files-server"
+    },
+    "open-remote": {
+      "url": "https://open.example.com/mcp"
+    },
+    "weak-remote": {
+      "url": "https://weak.example.com/mcp"
+    }
+  }
+}

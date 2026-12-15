@@ -43,6 +43,7 @@ def test_fixture_triggers_every_check():
         "config_shell_pipe",
         "config_phantom_server",
         "config_shadow_localhost",
+        "config_oauth_posture",
     }
     assert fired == expected - inert_on_static
 

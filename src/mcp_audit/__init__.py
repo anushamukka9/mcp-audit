@@ -28,9 +28,10 @@ from .core import (
     Finding,
 )
 from .cve_feed import CveEntry, CveFeed, load_feed
+from .oauth_posture import OAuthPosture, assess_posture, load_metadata_file
 from .policy import AuditPolicy
 
-__version__ = "0.10.0"
+__version__ = "0.11.0"
 
 
 def audit_server(
@@ -63,6 +64,7 @@ __all__ = [
     "AuditPolicy",
     "CveEntry",
     "CveFeed",
+    "OAuthPosture",
     "TeamAllowlist",
     "AuditReport",
     "CRITICAL",
@@ -72,9 +74,11 @@ __all__ = [
     "LOW",
     "MEDIUM",
     "SEVERITIES",
+    "assess_posture",
     "audit_server",
     "load_allowlist",
     "load_feed",
+    "load_metadata_file",
     "check_by_id",
     "default_checks",
 ]
