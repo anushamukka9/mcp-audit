@@ -1,0 +1,56 @@
+{
+  "good-remote": {
+    "authorization_server": {
+      "authorization_endpoint": "https://auth.example.com/authorize",
+      "code_challenge_methods_supported": [
+        "S256"
+      ],
+      "grant_types_supported": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "issuer": "https://auth.example.com",
+      "scopes_supported": [
+        "tools:read",
+        "tools:write"
+      ],
+      "token_endpoint": "https://auth.example.com/token"
+    },
+    "protected_resource": {
+      "authorization_servers": [
+        "https://auth.example.com"
+      ],
+      "bearer_methods_supported": [
+        "header"
+      ],
+      "resource": "https://mcp.example.com/mcp",
+      "scopes_supported": [
+        "tools:read",
+        "tools:write"
+      ]
+    }
+  },
+  "open-remote": {},
+  "weak-remote": {
+    "authorization_server": {
+      "authorization_endpoint": "https://auth.weak.example.com/authorize",
+      "code_challenge_methods_supported": [
+        "plain"
+      ],
+      "grant_types_supported": [
+        "authorization_code"
+      ],
+      "issuer": "https://auth.weak.example.com",
+      "token_endpoint": "https://auth.weak.example.com/token"
+    },
+    "protected_resource": {
+      "authorization_servers": [
+        "https://auth.weak.example.com"
+      ],
+      "resource": "https://weak.example.com/mcp",
+      "scopes_supported": [
+        "tools:read"
+      ]
+    }
+  }
+}

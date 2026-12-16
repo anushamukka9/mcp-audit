@@ -69,6 +69,20 @@ Sample client configs for `scan-config`, one per client shape:
   endpoint, one no-auth localhost server). `allowlist_demo.py`
   runs just those two checks against them.
 
+## oauth-posture/
+
+A config and a metadata file holding saved OAuth discovery
+documents for three remote servers: one with OAuth and PKCE S256,
+one whose authorization server offers plain PKCE only, and one
+with no metadata on file. `oauth_posture_demo.py` grades all
+three and runs the `config_oauth_posture` check over them.
+Nothing is fetched.
+
+```bash
+python examples/oauth_posture_demo.py
+mcp-audit oauth-posture --config examples/oauth-posture/config.json --metadata examples/oauth-posture/metadata.json
+```
+
 ```bash
 mcp-audit scan-config --path examples/client-configs/windsurf_mcp_config.json
 mcp-audit scan-config --path examples/client-configs/shadow_mcp.json --allowlist examples/client-configs/team_allowlist.json

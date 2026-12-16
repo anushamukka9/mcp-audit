@@ -10,7 +10,12 @@ from . import __version__, audit_server
 from .allowlist import load_allowlist
 from .checks import default_checks
 from .checks.known_vulnerable_package import KnownVulnerablePackageCheck
-from .client_config import scan_client_config, scan_discovered_configs
+from .client_config import (
+    load_config_file,
+    normalize_servers,
+    scan_client_config,
+    scan_discovered_configs,
+)
 from .cve_feed import load_feed
 from .live import (
     LiveAuditError,
@@ -20,6 +25,7 @@ from .live import (
     parse_env,
     parse_headers,
 )
+from .oauth_posture import assess_config_servers, format_postures, load_metadata_file
 from .policy import AuditPolicy
 from .report import _FORMATS, format_report
 
@@ -138,6 +144,14 @@ def cmd_scan_config(args: argparse.Namespace) -> int:
         print(f"error: cannot read CVE feed: {exc}", file=sys.stderr)
         return 2
 
+    oauth_metadata = None
+    if getattr(args, "oauth_metadata", None):
+        try:
+            oauth_metadata = load_metadata_file(args.oauth_metadata)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"error: cannot read OAuth metadata: {exc}", file=sys.stderr)
+            return 2
+
     allowlist = None
     if args.allowlist:
         try:
@@ -149,7 +163,11 @@ def cmd_scan_config(args: argparse.Namespace) -> int:
     if args.path:
         try:
             report = scan_client_config(
-                args.path, checks=config_checks, policy=policy, allowlist=allowlist
+                args.path,
+                checks=config_checks,
+                policy=policy,
+                allowlist=allowlist,
+                oauth_metadata=oauth_metadata,
             )
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             print(f"error: cannot read {args.path}: {exc}", file=sys.stderr)
@@ -157,7 +175,12 @@ def cmd_scan_config(args: argparse.Namespace) -> int:
         jobs = [("config", args.path, report)]
     else:
         try:
-            jobs = scan_discovered_configs(checks=config_checks, policy=policy, allowlist=allowlist)
+            jobs = scan_discovered_configs(
+                checks=config_checks,
+                policy=policy,
+                allowlist=allowlist,
+                oauth_metadata=oauth_metadata,
+            )
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             print(f"error: cannot read a discovered config: {exc}", file=sys.stderr)
             return 2
@@ -178,6 +201,29 @@ def cmd_scan_config(args: argparse.Namespace) -> int:
             f"\nFAILED: findings at or above '{policy.fail_on}' severity.",
             file=sys.stderr,
         )
+        return 1
+    return 0
+
+
+def cmd_oauth_posture(args: argparse.Namespace) -> int:
+    try:
+        metadata = load_metadata_file(args.metadata)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read OAuth metadata: {exc}", file=sys.stderr)
+        return 2
+    try:
+        config = load_config_file(args.config)
+        servers = normalize_servers(config, "oauth-posture")
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"error: cannot read {args.config}: {exc}", file=sys.stderr)
+        return 2
+    postures = assess_config_servers(servers, metadata)
+    if args.format == "json":
+        print(json.dumps([p.to_dict() for p in postures], indent=2))
+    else:
+        print(format_postures(postures))
+    weak = {"unauthenticated", "oauth_without_pkce_s256", "no_oauth_signal"}
+    if any(p.verdict in weak for p in postures):
         return 1
     return 0
 
@@ -335,6 +381,15 @@ def build_parser() -> argparse.ArgumentParser:
         "either way.",
     )
     scfg.add_argument(
+        "--oauth-metadata",
+        default=None,
+        help="Path to an OAuth metadata JSON file mapping server names "
+        "to saved copies of their Protected Resource and Authorization "
+        "Server discovery documents. When given, config_oauth_posture "
+        "grades each remote entry against them. Report only: nothing "
+        "is fetched or probed, ever.",
+    )
+    scfg.add_argument(
         "--allowlist",
         default=None,
         help="Path to a team allowlist JSON file. When given, config "
@@ -343,6 +398,33 @@ def build_parser() -> argparse.ArgumentParser:
         "Without one, that check stays silent.",
     )
     scfg.set_defaults(func=cmd_scan_config)
+
+    oauth = sub.add_parser(
+        "oauth-posture",
+        help="Grade remote servers' OAuth posture from supplied discovery metadata.",
+        description=(
+            "Read a client config plus a metadata file holding saved "
+            "copies of each remote server's OAuth discovery documents "
+            "(RFC 9728 and RFC 8414), and report per server: is an "
+            "authorization server advertised, is PKCE S256 offered, "
+            "or does the entry look unauthenticated. Report only: "
+            "this command never fetches a document and never probes "
+            "a server."
+        ),
+    )
+    oauth.add_argument("--config", required=True, help="Path to the MCP client config file.")
+    oauth.add_argument(
+        "--metadata",
+        required=True,
+        help="Path to the OAuth metadata JSON file (server name to saved discovery documents).",
+    )
+    oauth.add_argument(
+        "--format",
+        choices=["table", "json"],
+        default="table",
+        help="Output format (default: table).",
+    )
+    oauth.set_defaults(func=cmd_oauth_posture)
     return parser
 
 
